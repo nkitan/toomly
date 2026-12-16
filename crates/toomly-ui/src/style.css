@@ -1,0 +1,68 @@
+/* Toomly Design System: Obsidian Glass Notch & Native Adwaita Surfaces */
+
+.toomly-notch-window {
+  background: transparent;
+}
+
+.toomly-notch-pill {
+  background: rgba(16, 18, 22, 0.90);
+  color: #f4f6fa;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  padding: 6px 14px;
+  transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toomly-notch-pill:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(22, 25, 31, 0.94);
+}
+
+.toomly-notch-title {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.toomly-notch-subtitle {
+  font-size: 11px;
+  color: rgba(244, 246, 250, 0.68);
+}
+
+.toomly-metric-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.toomly-notch-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 12px;
+}
+
+.toomly-action-btn {
+  border-radius: 999px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  transition: transform 100ms ease-out, background 150ms ease-out;
+}
+
+.toomly-action-btn:active {
+  transform: scale(0.94);
+}
+
+.toomly-progress trough {
+  min-height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.toomly-progress progress {
+  min-height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #62a0ea, #99c1f1);
+}

@@ -1,0 +1,24 @@
+[package]
+name = "toomly-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Toomly CLI and GTK4/libadwaita application entrypoint"
+
+[[bin]]
+name = "toomly"
+path = "src/main.rs"
+
+[dependencies]
+toomly-sdk.workspace = true
+toomly-platform.workspace = true
+toomly-modules.workspace = true
+toomly-ui.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

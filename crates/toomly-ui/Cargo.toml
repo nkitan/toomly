@@ -1,0 +1,18 @@
+[package]
+name = "toomly-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "GTK4, libadwaita, and gtk4-layer-shell Notch Bubble & Control Center UI"
+
+[dependencies]
+toomly-sdk.workspace = true
+toomly-modules.workspace = true
+gtk4.workspace = true
+libadwaita.workspace = true
+gtk4-layer-shell.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
