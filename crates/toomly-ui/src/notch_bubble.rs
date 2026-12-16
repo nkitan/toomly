@@ -34,7 +34,9 @@ pub fn build_notch_window(
 
     window.add_css_class("toomly-notch-window");
 
-    if gtk4_layer_shell::is_supported() {
+    let is_wayland =
+        gtk4::gdk::Display::default().is_some_and(|d| d.type_().name() == "GdkWaylandDisplay");
+    if is_wayland && gtk4_layer_shell::is_supported() {
         window.init_layer_shell();
         window.set_layer(Layer::Overlay);
         window.set_anchor(Edge::Top, true);
