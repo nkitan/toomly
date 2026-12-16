@@ -49,7 +49,10 @@ pub fn build_notch_window(
     let header_row = GtkBox::new(Orientation::Horizontal, 10);
     header_row.set_halign(Align::Center);
 
-    let pill_icon = Image::from_icon_name("sparkles-symbolic");
+    let status_dot = GtkBox::new(Orientation::Horizontal, 0);
+    status_dot.add_css_class("toomly-status-dot");
+    status_dot.set_valign(Align::Center);
+
     let pill_label = Label::new(Some("Toomly"));
     pill_label.add_css_class("toomly-notch-title");
 
@@ -84,7 +87,7 @@ pub fn build_notch_window(
     expand_btn.add_css_class("toomly-action-btn");
     expand_btn.set_tooltip_text(Some("Expand Notch Bubble"));
 
-    header_row.append(&pill_icon);
+    header_row.append(&status_dot);
     header_row.append(&pill_label);
     header_row.append(&shot_btn);
     header_row.append(&clean_clip_btn);
