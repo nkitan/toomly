@@ -51,7 +51,9 @@ impl ToomlyModule for MediaNotchModule {
                 self.now_playing = query_now_playing();
                 Ok(CommandOutput::text(format!("media: {command}")))
             }
-            _ => Err(SdkError::Config(format!("unknown media command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown media command: {command}"
+            ))),
         }
     }
 

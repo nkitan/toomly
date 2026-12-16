@@ -97,7 +97,9 @@ impl ToomlyModule for InputTunerModule {
                     .ok_or_else(|| SdkError::Config(format!("unknown snippet: {trigger}")))?;
                 Ok(CommandOutput::text(expanded))
             }
-            _ => Err(SdkError::Config(format!("unknown input command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown input command: {command}"
+            ))),
         }
     }
 }

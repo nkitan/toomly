@@ -54,7 +54,9 @@ pub fn query_now_playing() -> Option<MediaNowPlaying> {
 pub fn send_transport(action: &str) -> Result<()> {
     let allowed = matches!(action, "play-pause" | "next" | "previous");
     if !allowed {
-        return Err(SdkError::Config(format!("unsupported media action: {action}")));
+        return Err(SdkError::Config(format!(
+            "unsupported media action: {action}"
+        )));
     }
     let status = Command::new("playerctl")
         .arg(action)

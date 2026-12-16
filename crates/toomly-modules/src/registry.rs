@@ -59,10 +59,10 @@ impl ModuleRegistry {
             Box::new(AudioMixerModule::default()),
             Box::new(KeepAwakeModule::default()),
             Box::new(InputTunerModule::default()),
-            Box::new(WindowDockModule::default()),
+            Box::new(WindowDockModule),
             Box::new(ClipboardCleanerModule::default()),
             Box::new(FileShelfModule::default()),
-            Box::new(CommandBarModule::default()),
+            Box::new(CommandBarModule),
             Box::new(PackageCleanerModule::default()),
             Box::new(AiMonitorModule::default()),
         ];
@@ -142,9 +142,9 @@ impl ModuleRegistry {
                     return None;
                 }
                 let interval_ms = entry.module.manifest().tick_interval_ms?;
-                let elapsed_ok = entry
-                    .last_tick
-                    .is_none_or(|t| now.duration_since(t) >= Duration::from_millis(interval_ms));
+                let elapsed_ok = entry.last_tick.map_or(true, |t| {
+                    now.duration_since(t) >= Duration::from_millis(interval_ms)
+                });
                 elapsed_ok.then(|| id.clone())
             })
             .collect();

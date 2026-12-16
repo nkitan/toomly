@@ -25,25 +25,13 @@ pub struct SystemSnapshot {
 }
 
 /// Stateful `/proc/stat` and `/proc/net/dev` delta sampler with minimal overhead.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct ProcSampler {
     prev_total: u64,
     prev_idle: u64,
     prev_rx: u64,
     prev_tx: u64,
     prev_time: Option<Instant>,
-}
-
-impl Default for ProcSampler {
-    fn default() -> Self {
-        Self {
-            prev_total: 0,
-            prev_idle: 0,
-            prev_rx: 0,
-            prev_tx: 0,
-            prev_time: None,
-        }
-    }
 }
 
 impl ProcSampler {
@@ -201,9 +189,8 @@ fn sample_backlight_percent() -> Option<u8> {
             .trim()
             .parse()
             .ok()?;
-        if max > 0 {
-            let pct = ((cur * 100) / max).min(100);
-            return u8::try_from(pct).ok();
+        if let Some(pct) = (cur * 100).checked_div(max) {
+            return u8::try_from(pct.min(100)).ok();
         }
     }
     None

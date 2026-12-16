@@ -108,8 +108,9 @@ impl ToomlyModule for ClipboardCleanerModule {
                 Ok(CommandOutput::text(cleaned))
             }
             "clean-clipboard" => {
-                let raw = toomly_platform::clipboard::read_text()
-                    .ok_or_else(|| SdkError::SystemHook("clipboard is empty or unavailable".into()))?;
+                let raw = toomly_platform::clipboard::read_text().ok_or_else(|| {
+                    SdkError::SystemHook("clipboard is empty or unavailable".into())
+                })?;
                 let cleaned = Self::clean_url(raw.trim());
                 toomly_platform::clipboard::write_text(&cleaned)?;
                 self.push_entry(cleaned.clone());
@@ -130,7 +131,9 @@ impl ToomlyModule for ClipboardCleanerModule {
                     data: Some(serde_json::json!(items)),
                 })
             }
-            _ => Err(SdkError::Config(format!("unknown clipboard command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown clipboard command: {command}"
+            ))),
         }
     }
 }

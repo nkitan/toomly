@@ -51,18 +51,26 @@ fn run_cli(args: &[String]) -> anyhow::Result<()> {
             println!("session: {:?}", p.session);
         }
         "enable" => {
-            let id = args.get(1).ok_or_else(|| anyhow::anyhow!("missing module id"))?;
+            let id = args
+                .get(1)
+                .ok_or_else(|| anyhow::anyhow!("missing module id"))?;
             registry.enable(id)?;
             println!("enabled {id}");
         }
         "disable" => {
-            let id = args.get(1).ok_or_else(|| anyhow::anyhow!("missing module id"))?;
+            let id = args
+                .get(1)
+                .ok_or_else(|| anyhow::anyhow!("missing module id"))?;
             registry.disable(id)?;
             println!("disabled {id}");
         }
         "run" => {
-            let id = args.get(1).ok_or_else(|| anyhow::anyhow!("missing module id"))?;
-            let cmd = args.get(2).ok_or_else(|| anyhow::anyhow!("missing command"))?;
+            let id = args
+                .get(1)
+                .ok_or_else(|| anyhow::anyhow!("missing module id"))?;
+            let cmd = args
+                .get(2)
+                .ok_or_else(|| anyhow::anyhow!("missing command"))?;
             let extra = args.get(3..).unwrap_or(&[]);
             let out = registry.dispatch_command(id, cmd, extra)?;
             println!("{}", out.message);

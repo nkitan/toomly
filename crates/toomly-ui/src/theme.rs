@@ -8,7 +8,7 @@ const STYLESHEET: &str = include_str!("style.css");
 /// Loads the embedded Toomly stylesheet at application priority.
 pub fn load_css() {
     let provider = CssProvider::new();
-    provider.load_from_data(STYLESHEET);
+    provider.load_from_string(STYLESHEET);
 
     if let Some(display) = gdk::Display::default() {
         gtk4::style_context_add_provider_for_display(

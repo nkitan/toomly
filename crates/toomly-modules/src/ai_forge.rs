@@ -186,8 +186,9 @@ mod tests {{
         icon_name = spec.icon_name,
     );
 
-    fs::write(&module_file, rust_source)
-        .map_err(|e| SdkError::SystemHook(format!("failed to write {}: {e}", module_file.display())))?;
+    fs::write(&module_file, rust_source).map_err(|e| {
+        SdkError::SystemHook(format!("failed to write {}: {e}", module_file.display()))
+    })?;
 
     Ok(vec![module_file])
 }
