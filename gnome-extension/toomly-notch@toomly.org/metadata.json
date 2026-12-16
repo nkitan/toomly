@@ -1,0 +1,7 @@
+{
+  "uuid": "toomly-notch@toomly.org",
+  "name": "Toomly Notch Positioner",
+  "description": "Anchors the Toomly Notch Bubble at the top center of the primary monitor on GNOME Shell.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "url": "https://github.com/nkitan/toomly"
+}

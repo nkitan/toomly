@@ -11,7 +11,6 @@ PATTERNS=(
   'BEGIN (RSA|OPENSSH|EC|PGP) PRIVATE KEY'
   'ghp_[A-Za-z0-9]{36}'
   'sk-[A-Za-z0-9]{20,}'
-  '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 )
 
 FOUND=0
@@ -21,6 +20,12 @@ for pat in "${PATTERNS[@]}"; do
     FOUND=1
   fi
 done
+
+if grep -rnE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' --exclude-dir=.git --exclude-dir=target --exclude=check-pii.sh . \
+  | grep -vE '@(example\.(com|org|net)|users\.noreply\.github\.com|fsf\.org|toomly\.org)\b' ; then
+  echo "error: potential email address found" >&2
+  FOUND=1
+fi
 
 if [[ "$FOUND" -ne 0 ]]; then
   exit 1

@@ -36,9 +36,11 @@ pub fn build_control_center(
     root.set_margin_end(18);
 
     let (search, cmd_result) = build_command_bar(registry, &toast_overlay);
+    let prefs_page = build_preferences_page(registry, &toast_overlay);
+    prefs_page.set_vexpand(true);
     root.append(&search);
     root.append(&cmd_result);
-    root.append(&build_preferences_page(registry, &toast_overlay));
+    root.append(&prefs_page);
 
     toolbar_view.set_content(Some(&root));
     toast_overlay.set_child(Some(&toolbar_view));
@@ -156,13 +158,13 @@ fn build_preferences_page(
             continue;
         };
         let group = adw::PreferencesGroup::builder()
-            .title(first.category.label())
+            .title(gtk4::glib::markup_escape_text(first.category.label()))
             .build();
 
         for (manifest, enabled) in items {
             let row = adw::SwitchRow::builder()
-                .title(&manifest.name)
-                .subtitle(&manifest.summary)
+                .title(gtk4::glib::markup_escape_text(&manifest.name))
+                .subtitle(gtk4::glib::markup_escape_text(&manifest.summary))
                 .active(enabled)
                 .build();
 
