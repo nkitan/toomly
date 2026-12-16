@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Toomly
+Comment=Modular Linux utility suite and interactive Notch Bubble
+Exec=toomly
+Icon=sparkles-symbolic
+Terminal=false
+Type=Application
+Categories=Utility;System;GTK;
+StartupNotify=true
+Keywords=notch;utilities;system;clipboard;audio;
