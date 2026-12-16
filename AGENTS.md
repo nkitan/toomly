@@ -9,6 +9,12 @@ Instructions for coding agents working in the `toomly` repository.
 - **Zero-daemon modularity**: Hook directly into Linux subsystems (`/proc`, `/sys`, `gsettings`, D-Bus, PipeWire, `systemd-inhibit`). Disabled modules allocate no timers or threads.
 - **Repo layout**: All scripts live in `./scripts/` only. All documentation (except `README.md` and `LICENSE`) lives in `docs/`.
 
+## Git & commit standards
+
+- **Atomic Conventional Commits**: Group related changes into one logical unit. Use imperative mood (`feat: add ...`, `fix: resolve ...`, `docs: ...`) with a subject line under 50 characters and a body explaining *why* when non-obvious.
+- **Branching**: Work on short-lived branches (`feat/<slug>`, `fix/<slug>`, `chore/<slug>`) synced with `git pull --rebase origin main`; keep `main` clean and protected.
+- **Safety**: Never commit secrets or PII, maintain `.gitignore`, self-review `git diff` before pushing, and use `--force-with-lease` only on personal feature branches.
+
 ## Verification
 
 Run the full check suite before concluding work:
