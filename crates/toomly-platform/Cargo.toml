@@ -1,0 +1,18 @@
+[package]
+name = "toomly-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Linux subsystem hooks and extensible distro/compositor adapters for Toomly"
+
+[dependencies]
+toomly-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+dirs.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,31 @@
+# Build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# Local environment & secrets (never commit PII or credentials)
+.env
+.env.*
+*.local.*
+*.secret
+*.key
+*.pem
+
+# User runtime data, caches, and databases
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.toomly/
+clipboard_history.*
+shelf_state.*
+snippets.local.toml
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*~

@@ -1,0 +1,10 @@
+{
+  "id": "example-timer",
+  "name": "Focus Timer",
+  "summary": "Lightweight Pomodoro timer rendered in the Notch Bubble",
+  "category": "notch",
+  "ui_slot": "notch_page",
+  "icon_name": "alarm-symbolic",
+  "capabilities": [],
+  "tick_interval_ms": 1000
+}

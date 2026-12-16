@@ -1,0 +1,54 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/toomly-sdk",
+    "crates/toomly-platform",
+    "crates/toomly-modules",
+    "crates/toomly-ui",
+    "crates/toomly-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "GPL-3.0-or-later"
+description = "A modular, local-first Linux utility suite and interactive notch bubble"
+repository = "https://github.com/toomly/toomly"
+keywords = ["linux", "gnome", "arch", "utilities", "gtk4"]
+categories = ["gui", "os::linux-apis", "command-line-utilities"]
+
+[workspace.dependencies]
+# Internal crates
+toomly-sdk = { path = "crates/toomly-sdk" }
+toomly-platform = { path = "crates/toomly-platform" }
+toomly-modules = { path = "crates/toomly-modules" }
+toomly-ui = { path = "crates/toomly-ui" }
+
+# Core async & serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# GTK4 / Libadwaita / Wayland Layer Shell
+gtk4 = { version = "0.9", package = "gtk4", features = ["v4_14"] }
+libadwaita = { version = "0.7", package = "libadwaita", features = ["v1_6"] }
+gtk4-layer-shell = "0.4"
+
+# Linux system hooks (D-Bus, XDG, procfs)
+zbus = "5.3"
+dirs = "6.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
