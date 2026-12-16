@@ -195,7 +195,8 @@ mod tests {{
 
 #[cfg(test)]
 mod tests {
-    use super::FeatureSpec;
+    use super::{scaffold_feature, FeatureSpec};
+    use std::fs;
     use toomly_sdk::{ModuleCategory, UiSlot};
 
     #[test]
@@ -211,5 +212,29 @@ mod tests {
             tick_interval_ms: None,
         };
         assert!(bad.validate().is_err());
+    }
+
+    #[test]
+    fn scaffolds_valid_module_file() {
+        let tmp = std::env::temp_dir().join("toomly_forge_test");
+        let mod_dir = tmp.join("crates/toomly-modules/src");
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&mod_dir).ok();
+
+        let spec = FeatureSpec {
+            id: "focus-timer".to_string(),
+            name: "Focus Timer".to_string(),
+            summary: "Lightweight timer".to_string(),
+            category: ModuleCategory::Notch,
+            ui_slot: UiSlot::NotchPage,
+            icon_name: "alarm-symbolic".to_string(),
+            capabilities: Vec::new(),
+            tick_interval_ms: Some(1000),
+        };
+
+        let created = scaffold_feature(&tmp, &spec);
+        assert!(created.is_ok());
+        assert!(mod_dir.join("focus_timer.rs").exists());
+        let _ = fs::remove_dir_all(&tmp);
     }
 }
