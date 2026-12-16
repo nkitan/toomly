@@ -13,10 +13,6 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
 license = "GPL-3.0-or-later"
-description = "A modular, local-first Linux utility suite and interactive notch bubble"
-repository = "https://github.com/toomly/toomly"
-keywords = ["linux", "gnome", "arch", "utilities", "gtk4"]
-categories = ["gui", "os::linux-apis", "command-line-utilities"]
 
 [workspace.dependencies]
 # Internal crates
@@ -39,8 +35,7 @@ gtk4 = { version = "0.9", package = "gtk4", features = ["v4_14"] }
 libadwaita = { version = "0.7", package = "libadwaita", features = ["v1_6"] }
 gtk4-layer-shell = "0.4"
 
-# Linux system hooks (D-Bus, XDG, procfs)
-zbus = "5.3"
+# Linux system hooks (XDG)
 dirs = "6.0"
 
 [workspace.lints.rust]
@@ -52,3 +47,9 @@ all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 unwrap_used = "warn"
 expect_used = "warn"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+doc_markdown = "allow"
+similar_names = "allow"
+struct_field_names = "allow"

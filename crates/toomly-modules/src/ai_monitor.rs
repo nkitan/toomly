@@ -79,7 +79,9 @@ impl ToomlyModule for AiMonitorModule {
                     "Detected {count} local AI tool config(s)"
                 )))
             }
-            _ => Err(SdkError::Config(format!("unknown ai-monitor command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown ai-monitor command: {command}"
+            ))),
         }
     }
 

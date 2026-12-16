@@ -18,7 +18,7 @@ pub enum Capability {
     DBusSystem,
     /// GNOME `gsettings` / `dconf` read-write for desktop & peripheral tuning.
     GSettings,
-    /// PipeWire / PulseAudio control for per-app volume and routing.
+    /// `PipeWire` / `PulseAudio` control for per-app volume and routing.
     AudioControl,
     /// Local package manager queries and cache cleanup (e.g., `pacman`).
     PackageManager,

@@ -15,7 +15,8 @@ impl ToomlyModule for WindowDockModule {
         ModuleManifest {
             id: "window-dock".to_string(),
             name: "Windows & Dock".to_string(),
-            summary: "Edge tiling, maximize shortcuts, and dock click behavior on GNOME".to_string(),
+            summary: "Edge tiling, maximize shortcuts, and dock click behavior on GNOME"
+                .to_string(),
             version: "0.1.0".to_string(),
             category: ModuleCategory::WindowsAndDock,
             ui_slot: UiSlot::ControlCenter,
@@ -62,7 +63,9 @@ impl ToomlyModule for WindowDockModule {
                 )?;
                 Ok(CommandOutput::text(format!("Dock click action: {action}")))
             }
-            _ => Err(SdkError::Config(format!("unknown window-dock command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown window-dock command: {command}"
+            ))),
         }
     }
 }

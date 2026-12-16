@@ -72,7 +72,9 @@ impl ToomlyModule for AudioMixerModule {
                 set_app_volume(id, pct)?;
                 Ok(CommandOutput::text(format!("Set stream #{id} to {pct}%")))
             }
-            _ => Err(SdkError::Config(format!("unknown audio command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown audio command: {command}"
+            ))),
         }
     }
 

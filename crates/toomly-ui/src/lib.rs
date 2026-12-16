@@ -32,7 +32,7 @@ pub fn run_app(registry: ModuleRegistry) -> i32 {
     app.connect_activate(move |app| {
         theme::load_css();
         let notch = notch_bubble::build_notch_window(app, Rc::clone(&shared_registry));
-        let control = control_center::build_control_center(app, Rc::clone(&shared_registry));
+        let control = control_center::build_control_center(app, &shared_registry);
 
         notch.present();
         control.present();

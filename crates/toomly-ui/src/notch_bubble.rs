@@ -39,7 +39,7 @@ pub fn build_notch_window(
         window.set_layer(Layer::Overlay);
         window.set_anchor(Edge::Top, true);
         window.set_margin(Edge::Top, 8);
-        window.set_namespace(Some("toomly-notch"));
+        window.set_namespace("toomly-notch");
     }
 
     let root = GtkBox::new(Orientation::Vertical, 6);
@@ -60,7 +60,9 @@ pub fn build_notch_window(
     {
         let reg = Rc::clone(&registry);
         shot_btn.connect_clicked(move |_| {
-            let _ = reg.borrow_mut().dispatch_command("command-bar", "screenshot", &[]);
+            let _ = reg
+                .borrow_mut()
+                .dispatch_command("command-bar", "screenshot", &[]);
         });
     }
 
@@ -147,7 +149,11 @@ fn refresh_notch_contents(
     if cards.is_empty() {
         pill_label.set_text("Toomly • Idle");
     } else {
-        let summary: Vec<String> = cards.iter().take(2).map(|c| c.pill_summary.clone()).collect();
+        let summary: Vec<String> = cards
+            .iter()
+            .take(2)
+            .map(|c| c.pill_summary.clone())
+            .collect();
         pill_label.set_text(&summary.join("  •  "));
     }
 

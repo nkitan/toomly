@@ -52,7 +52,9 @@ impl ToomlyModule for KeepAwakeModule {
                     Ok(CommandOutput::text("Keep Awake: ON"))
                 }
             }
-            _ => Err(SdkError::Config(format!("unknown keep-awake command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown keep-awake command: {command}"
+            ))),
         }
     }
 

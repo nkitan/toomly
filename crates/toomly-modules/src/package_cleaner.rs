@@ -53,7 +53,9 @@ impl ToomlyModule for PackageCleanerModule {
                 self.last_report = Some(report);
                 Ok(CommandOutput::text(msg))
             }
-            _ => Err(SdkError::Config(format!("unknown cleaner command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown cleaner command: {command}"
+            ))),
         }
     }
 

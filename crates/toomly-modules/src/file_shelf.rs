@@ -70,12 +70,11 @@ impl ToomlyModule for FileShelfModule {
                 let target = self.shelf_path.join(safe_name);
                 fs::write(&target, "# Quick Note\n\n")
                     .map_err(|e| SdkError::SystemHook(format!("failed to create note: {e}")))?;
-                Ok(CommandOutput::text(format!(
-                    "Created {}",
-                    target.display()
-                )))
+                Ok(CommandOutput::text(format!("Created {}", target.display())))
             }
-            _ => Err(SdkError::Config(format!("unknown shelf command: {command}"))),
+            _ => Err(SdkError::Config(format!(
+                "unknown shelf command: {command}"
+            ))),
         }
     }
 

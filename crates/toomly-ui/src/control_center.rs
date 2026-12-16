@@ -16,7 +16,7 @@ use toomly_sdk::ModuleCategory;
 #[must_use]
 pub fn build_control_center(
     app: &adw::Application,
-    registry: Rc<RefCell<ModuleRegistry>>,
+    registry: &Rc<RefCell<ModuleRegistry>>,
 ) -> adw::ApplicationWindow {
     let window = adw::ApplicationWindow::builder()
         .application(app)
@@ -27,8 +27,7 @@ pub fn build_control_center(
 
     let toast_overlay = adw::ToastOverlay::new();
     let toolbar_view = adw::ToolbarView::new();
-    let header = adw::HeaderBar::new();
-    toolbar_view.add_top_bar(&header);
+    toolbar_view.add_top_bar(&adw::HeaderBar::new());
 
     let root = GtkBox::new(Orientation::Vertical, 12);
     root.set_margin_top(12);
@@ -36,9 +35,25 @@ pub fn build_control_center(
     root.set_margin_start(18);
     root.set_margin_end(18);
 
-    // Command Bar
+    let (search, cmd_result) = build_command_bar(registry, &toast_overlay);
+    root.append(&search);
+    root.append(&cmd_result);
+    root.append(&build_preferences_page(registry, &toast_overlay));
+
+    toolbar_view.set_content(Some(&root));
+    toast_overlay.set_child(Some(&toolbar_view));
+    window.set_content(Some(&toast_overlay));
+    window
+}
+
+fn build_command_bar(
+    registry: &Rc<RefCell<ModuleRegistry>>,
+    toast_overlay: &adw::ToastOverlay,
+) -> (SearchEntry, Label) {
     let search = SearchEntry::builder()
-        .placeholder_text("Command Bar ('10 km to mi', '24 * 60', '> keep-awake toggle', 'screenshot')…")
+        .placeholder_text(
+            "Command Bar ('10 km to mi', '24 * 60', '> keep-awake toggle', 'screenshot')…",
+        )
         .build();
     let cmd_result = Label::new(None);
     cmd_result.add_css_class("dim-label");
@@ -55,13 +70,14 @@ pub fn build_control_center(
             } else if let Some(ans) = CommandBarModule::evaluate_query(&query) {
                 cmd_result.set_text(&format!("= {ans}"));
             } else {
-                cmd_result.set_text("Press Enter to execute or type a conversion / math expression");
+                cmd_result
+                    .set_text("Press Enter to execute or type a conversion / math expression");
             }
         });
     }
 
     {
-        let reg = Rc::clone(&registry);
+        let reg = Rc::clone(registry);
         let toast_overlay = toast_overlay.clone();
         let cmd_result = cmd_result.clone();
         search.connect_activate(move |entry| {
@@ -72,10 +88,10 @@ pub fn build_control_center(
             if let Some(cmd_str) = raw.strip_prefix('>') {
                 let parts: Vec<String> = cmd_str.split_whitespace().map(str::to_string).collect();
                 if parts.len() >= 2 {
-                    let res = reg
+                    match reg
                         .borrow_mut()
-                        .dispatch_command(&parts[0], &parts[1], &parts[2..]);
-                    match res {
+                        .dispatch_command(&parts[0], &parts[1], &parts[2..])
+                    {
                         Ok(out) => {
                             cmd_result.set_text(&out.message);
                             toast_overlay.add_toast(adw::Toast::new(&out.message));
@@ -88,7 +104,10 @@ pub fn build_control_center(
                     }
                 }
             } else if raw.eq_ignore_ascii_case("screenshot") {
-                match reg.borrow_mut().dispatch_command("command-bar", "screenshot", &[]) {
+                match reg
+                    .borrow_mut()
+                    .dispatch_command("command-bar", "screenshot", &[])
+                {
                     Ok(out) => toast_overlay.add_toast(adw::Toast::new(&out.message)),
                     Err(err) => toast_overlay.add_toast(adw::Toast::new(&err.to_string())),
                 }
@@ -98,10 +117,13 @@ pub fn build_control_center(
         });
     }
 
-    root.append(&search);
-    root.append(&cmd_result);
+    (search, cmd_result)
+}
 
-    // Modular Preferences Page
+fn build_preferences_page(
+    registry: &Rc<RefCell<ModuleRegistry>>,
+    toast_overlay: &adw::ToastOverlay,
+) -> adw::PreferencesPage {
     let prefs_page = adw::PreferencesPage::new();
 
     let platform_summary = {
@@ -144,7 +166,7 @@ pub fn build_control_center(
                 .active(enabled)
                 .build();
 
-            let reg = Rc::clone(&registry);
+            let reg = Rc::clone(registry);
             let module_id = manifest.id.clone();
             let toast = toast_overlay.clone();
             row.connect_active_notify(move |switch| {
@@ -164,11 +186,7 @@ pub fn build_control_center(
         prefs_page.add(&group);
     }
 
-    root.append(&prefs_page);
-    toolbar_view.set_content(Some(&root));
-    toast_overlay.set_child(Some(&toolbar_view));
-    window.set_content(Some(&toast_overlay));
-    window
+    prefs_page
 }
 
 const fn category_order_key(cat: ModuleCategory) -> &'static str {
