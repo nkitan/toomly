@@ -1,18 +1,19 @@
-//! Native libadwaita Control Center & Command Bar window.
+//! Native libadwaita NavigationSplitView Control Center & Command Bar.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
+use gtk4::glib;
 use gtk4::prelude::*;
-use gtk4::{Box as GtkBox, Label, Orientation, SearchEntry};
+use gtk4::{Align, Box as GtkBox, Button, Image, Label, ListBox, Orientation, SearchEntry, Switch};
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use toomly_modules::command_bar::CommandBarModule;
 use toomly_modules::ModuleRegistry;
-use toomly_sdk::ModuleCategory;
+use toomly_sdk::{ModuleCategory, ModuleManifest};
 
-/// Builds the main Toomly Control Center window with integrated Command Bar.
+/// Builds the main Toomly Control Center window with sidebar navigation and Command Bar.
 #[must_use]
 pub fn build_control_center(
     app: &adw::Application,
@@ -21,29 +22,104 @@ pub fn build_control_center(
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .title("Toomly")
-        .default_width(680)
-        .default_height(740)
+        .default_width(860)
+        .default_height(640)
         .build();
 
     let toast_overlay = adw::ToastOverlay::new();
-    let toolbar_view = adw::ToolbarView::new();
-    toolbar_view.add_top_bar(&adw::HeaderBar::new());
+    let split = adw::NavigationSplitView::new();
 
-    let root = GtkBox::new(Orientation::Vertical, 12);
-    root.set_margin_top(12);
-    root.set_margin_bottom(18);
-    root.set_margin_start(18);
-    root.set_margin_end(18);
+    let content_stack = gtk4::Stack::builder()
+        .transition_type(gtk4::StackTransitionType::Crossfade)
+        .transition_duration(160)
+        .build();
+
+    // Build pages for "all" and each category
+    let pages = build_category_pages(registry, &toast_overlay);
+    for (key, page) in &pages {
+        content_stack.add_named(page, Some(key));
+    }
+
+    // Sidebar
+    let sidebar_toolbar = adw::ToolbarView::new();
+    sidebar_toolbar.add_top_bar(&adw::HeaderBar::new());
+    let sidebar_list = ListBox::new();
+    sidebar_list.add_css_class("navigation-sidebar");
+
+    let nav_items: Vec<(&str, &str, &str)> = vec![
+        ("all", "All Modules", "view-grid-symbolic"),
+        ("01-notch", "Notch & HUD", "sparkles-symbolic"),
+        ("02-windows", "Windows & Dock", "focus-windows-symbolic"),
+        ("03-input", "Mouse & Keyboard", "input-mouse-symbolic"),
+        (
+            "04-system",
+            "System & Audio",
+            "utilities-system-monitor-symbolic",
+        ),
+        (
+            "05-productivity",
+            "Clipboard & Shelf",
+            "edit-paste-symbolic",
+        ),
+        ("06-ai", "AI & Forge", "applications-science-symbolic"),
+    ];
+
+    for (key, label, icon_name) in &nav_items {
+        let row = adw::ActionRow::builder()
+            .title(glib::markup_escape_text(label))
+            .build();
+        row.add_prefix(&Image::from_icon_name(icon_name));
+        row.set_widget_name(key);
+        sidebar_list.append(&row);
+    }
+
+    if let Some(first_row) = sidebar_list.row_at_index(0) {
+        sidebar_list.select_row(Some(&first_row));
+    }
+
+    {
+        let stack = content_stack.clone();
+        sidebar_list.connect_row_selected(move |_, row| {
+            if let Some(row) = row {
+                let key = row.widget_name();
+                stack.set_visible_child_name(&key);
+            }
+        });
+    }
+
+    sidebar_toolbar.set_content(Some(&sidebar_list));
+    let sidebar_page = adw::NavigationPage::builder()
+        .title("Toomly")
+        .child(&sidebar_toolbar)
+        .build();
+
+    // Right Content Pane
+    let content_toolbar = adw::ToolbarView::new();
+    content_toolbar.add_top_bar(&adw::HeaderBar::new());
+
+    let right_box = GtkBox::new(Orientation::Vertical, 10);
+    right_box.set_margin_top(10);
+    right_box.set_margin_bottom(12);
+    right_box.set_margin_start(16);
+    right_box.set_margin_end(16);
 
     let (search, cmd_result) = build_command_bar(registry, &toast_overlay);
-    let prefs_page = build_preferences_page(registry, &toast_overlay);
-    prefs_page.set_vexpand(true);
-    root.append(&search);
-    root.append(&cmd_result);
-    root.append(&prefs_page);
+    content_stack.set_vexpand(true);
 
-    toolbar_view.set_content(Some(&root));
-    toast_overlay.set_child(Some(&toolbar_view));
+    right_box.append(&search);
+    right_box.append(&cmd_result);
+    right_box.append(&content_stack);
+
+    content_toolbar.set_content(Some(&right_box));
+    let content_page = adw::NavigationPage::builder()
+        .title("Modules")
+        .child(&content_toolbar)
+        .build();
+
+    split.set_sidebar(Some(&sidebar_page));
+    split.set_content(Some(&content_page));
+
+    toast_overlay.set_child(Some(&split));
     window.set_content(Some(&toast_overlay));
     window
 }
@@ -59,7 +135,7 @@ fn build_command_bar(
         .build();
     let cmd_result = Label::new(None);
     cmd_result.add_css_class("dim-label");
-    cmd_result.set_halign(gtk4::Align::Start);
+    cmd_result.set_halign(Align::Start);
 
     {
         let cmd_result = cmd_result.clone();
@@ -122,11 +198,17 @@ fn build_command_bar(
     (search, cmd_result)
 }
 
-fn build_preferences_page(
+fn build_category_pages(
     registry: &Rc<RefCell<ModuleRegistry>>,
     toast_overlay: &adw::ToastOverlay,
-) -> adw::PreferencesPage {
-    let prefs_page = adw::PreferencesPage::new();
+) -> Vec<(String, adw::PreferencesPage)> {
+    let mut grouped: BTreeMap<String, Vec<(ModuleManifest, bool)>> = BTreeMap::new();
+    for (manifest, enabled) in registry.borrow().list() {
+        grouped
+            .entry(category_order_key(manifest.category).to_string())
+            .or_default()
+            .push((manifest, enabled));
+    }
 
     let platform_summary = {
         let reg = registry.borrow();
@@ -139,56 +221,118 @@ fn build_preferences_page(
         )
     };
 
+    let mut result = Vec::new();
+
+    // "all" page
+    let all_page = adw::PreferencesPage::new();
     let env_group = adw::PreferencesGroup::builder()
         .title("Linux Environment")
-        .description(&platform_summary)
+        .description(glib::markup_escape_text(&platform_summary))
         .build();
-    prefs_page.add(&env_group);
+    all_page.add(&env_group);
 
-    let mut grouped: BTreeMap<String, Vec<(toomly_sdk::ModuleManifest, bool)>> = BTreeMap::new();
-    for (manifest, enabled) in registry.borrow().list() {
-        grouped
-            .entry(category_order_key(manifest.category).to_string())
-            .or_default()
-            .push((manifest, enabled));
-    }
-
-    for (_key, items) in grouped {
-        let Some((first, _)) = items.first() else {
-            continue;
-        };
-        let group = adw::PreferencesGroup::builder()
-            .title(gtk4::glib::markup_escape_text(first.category.label()))
-            .build();
-
-        for (manifest, enabled) in items {
-            let row = adw::SwitchRow::builder()
-                .title(gtk4::glib::markup_escape_text(&manifest.name))
-                .subtitle(gtk4::glib::markup_escape_text(&manifest.summary))
-                .active(enabled)
+    for items in grouped.values() {
+        if let Some((first, _)) = items.first() {
+            let group = adw::PreferencesGroup::builder()
+                .title(glib::markup_escape_text(first.category.label()))
                 .build();
-
-            let reg = Rc::clone(registry);
-            let module_id = manifest.id.clone();
-            let toast = toast_overlay.clone();
-            row.connect_active_notify(move |switch| {
-                let mut r = reg.borrow_mut();
-                let res = if switch.is_active() {
-                    r.enable(&module_id)
-                } else {
-                    r.disable(&module_id)
-                };
-                if let Err(err) = res {
-                    toast.add_toast(adw::Toast::new(&format!("{module_id}: {err}")));
-                }
-            });
-
-            group.add(&row);
+            for (manifest, enabled) in items {
+                group.add(&build_module_row(
+                    registry,
+                    toast_overlay,
+                    manifest,
+                    *enabled,
+                ));
+            }
+            all_page.add(&group);
         }
-        prefs_page.add(&group);
+    }
+    result.push(("all".to_string(), all_page));
+
+    // Individual category pages
+    for (key, items) in grouped {
+        let page = adw::PreferencesPage::new();
+        if let Some((first, _)) = items.first() {
+            let group = adw::PreferencesGroup::builder()
+                .title(glib::markup_escape_text(first.category.label()))
+                .build();
+            for (manifest, enabled) in &items {
+                group.add(&build_module_row(
+                    registry,
+                    toast_overlay,
+                    manifest,
+                    *enabled,
+                ));
+            }
+            page.add(&group);
+        }
+        result.push((key, page));
     }
 
-    prefs_page
+    result
+}
+
+fn build_module_row(
+    registry: &Rc<RefCell<ModuleRegistry>>,
+    toast_overlay: &adw::ToastOverlay,
+    manifest: &ModuleManifest,
+    enabled: bool,
+) -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(glib::markup_escape_text(&manifest.name))
+        .subtitle(glib::markup_escape_text(&manifest.summary))
+        .build();
+    row.add_prefix(&Image::from_icon_name(&manifest.icon_name));
+
+    if let Some((cmd, label)) = quick_action_for(&manifest.id) {
+        let btn = Button::with_label(label);
+        btn.add_css_class("flat");
+        btn.set_valign(Align::Center);
+        let reg = Rc::clone(registry);
+        let id = manifest.id.clone();
+        let toast = toast_overlay.clone();
+        btn.connect_clicked(
+            move |_| match reg.borrow_mut().dispatch_command(&id, cmd, &[]) {
+                Ok(out) => toast.add_toast(adw::Toast::new(&out.message)),
+                Err(err) => toast.add_toast(adw::Toast::new(&err.to_string())),
+            },
+        );
+        row.add_suffix(&btn);
+    }
+
+    let switch = Switch::builder()
+        .active(enabled)
+        .valign(Align::Center)
+        .build();
+    let reg = Rc::clone(registry);
+    let id = manifest.id.clone();
+    let toast = toast_overlay.clone();
+    switch.connect_state_set(move |_, active| {
+        let mut r = reg.borrow_mut();
+        let res = if active {
+            r.enable(&id)
+        } else {
+            r.disable(&id)
+        };
+        if let Err(err) = res {
+            toast.add_toast(adw::Toast::new(&format!("{id}: {err}")));
+        }
+        glib::Propagation::Proceed
+    });
+    row.add_suffix(&switch);
+
+    row
+}
+
+fn quick_action_for(id: &str) -> Option<(&'static str, &'static str)> {
+    match id {
+        "system-vitals" => Some(("sample", "Sample")),
+        "package-cleaner" | "ai-monitor" => Some(("scan", "Scan")),
+        "keep-awake" => Some(("toggle", "Toggle")),
+        "clipboard-cleaner" => Some(("clean-clipboard", "Clean URL")),
+        "file-shelf" => Some(("new-note", "New Note")),
+        _ => None,
+    }
 }
 
 const fn category_order_key(cat: ModuleCategory) -> &'static str {

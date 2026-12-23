@@ -1,22 +1,21 @@
-/* Toomly Design System: Obsidian Glass Notch & Native Adwaita Surfaces */
+/* Toomly Design System: Dynamic Island & Native Libadwaita Control Center */
 
 .toomly-notch-window {
   background: transparent;
 }
 
 .toomly-notch-pill {
-  background: linear-gradient(180deg, rgba(18, 20, 26, 0.96) 0%, rgba(11, 13, 17, 0.94) 100%);
-  color: #f4f6fa;
-  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(12, 14, 18, 0.97) 0%, rgba(5, 6, 9, 0.96) 100%);
+  color: #f5f7fb;
+  border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   padding: 6px 14px;
   transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .toomly-notch-pill:hover {
   border-color: rgba(255, 255, 255, 0.24);
-  background: linear-gradient(180deg, rgba(24, 27, 35, 0.97) 0%, rgba(14, 16, 22, 0.96) 100%);
 }
 
 .toomly-status-dot {
@@ -24,7 +23,7 @@
   min-height: 8px;
   border-radius: 999px;
   background: #33d17a;
-  box-shadow: 0 0 8px rgba(51, 209, 122, 0.65);
+  box-shadow: 0 0 10px rgba(51, 209, 122, 0.75);
 }
 
 .toomly-notch-title {
@@ -35,21 +34,49 @@
 
 .toomly-notch-subtitle {
   font-size: 11px;
-  color: rgba(244, 246, 250, 0.68);
+  color: rgba(245, 247, 251, 0.64);
 }
 
 .toomly-metric-value {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 12px;
-  color: #e6ebf5;
+  font-size: 13px;
+  color: #ffffff;
 }
 
 .toomly-notch-card {
-  background: rgba(255, 255, 255, 0.055);
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 14px;
+}
+
+.toomly-metric-tile {
+  background: rgba(255, 255, 255, 0.035);
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 7px 10px;
+}
+
+.toomly-page-tab {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(245, 247, 251, 0.65);
+  background: transparent;
+  border: none;
+  transition: all 160ms ease-out;
+}
+
+.toomly-page-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.toomly-page-tab-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .toomly-action-btn {
@@ -57,7 +84,7 @@
   min-width: 28px;
   min-height: 28px;
   padding: 4px;
-  color: rgba(244, 246, 250, 0.88);
+  color: rgba(245, 247, 251, 0.88);
   transition: transform 100ms ease-out, background 150ms ease-out;
 }
 
@@ -79,4 +106,13 @@
   min-height: 4px;
   border-radius: 999px;
   background: linear-gradient(90deg, #62a0ea, #8ff0a4);
+}
+
+.toomly-cap-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: alpha(@accent_bg_color, 0.16);
+  color: @accent_color;
 }
